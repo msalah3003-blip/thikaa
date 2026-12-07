@@ -64,3 +64,7 @@ footer.site .spacer{margin-inline-start:auto}
 .svc li{margin:0 0 10px}
 .svc-links{margin:16px 0 0;font-size:15px}
 .svc-links a{margin-inline-end:4px}
+
+/* network header banner */
+.owbanner{display:block;max-width:820px;margin:16px auto 4px;padding:0 20px}
+.owbanner img{display:block;width:100%;height:auto;border-radius:14px}
