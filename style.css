@@ -55,3 +55,12 @@ footer.site .spacer{margin-inline-start:auto}
 .next{display:flex;gap:16px;justify-content:space-between;margin:28px 0 0;font-size:15px}
 @media(max-width:600px){h1{font-size:25px}body{font-size:16px}}
 .free-date{margin:10px 0 0;font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+
+/* خدمات — بلوك واحد بيستخدم متغيرات الموقع */
+.svc{margin:34px 0 0;padding:20px 22px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius,14px)}
+.svc h2{margin-top:0}
+.svc .lead{margin:6px 0 0;color:var(--muted)}
+.svc ul{margin:14px 0 0;padding-inline-start:20px}
+.svc li{margin:0 0 10px}
+.svc-links{margin:16px 0 0;font-size:15px}
+.svc-links a{margin-inline-end:4px}
