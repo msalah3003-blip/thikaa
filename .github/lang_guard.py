@@ -117,6 +117,8 @@ def patch(text, path, twin, base):
         return text, []
     if re.search(r'<meta[^>]+http-equiv=["\']refresh', text, re.I):
         return text, []
+    if re.search(r'<meta[^>]+name=["\']robots["\'][^>]*noindex', text, re.I):
+        return text, []
     changed = []
     if 'class="ow-lang"' not in text:
         m = re.search(r'<body[^>]*>', text, re.I)
