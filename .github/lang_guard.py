@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Language guard.
+
+Every page on these sites carries a language button and the alternate tags that
+tell a search engine which pages are the same article in another language.
+
+This script only ever adds those two things to a page that is missing them. It
+never touches the article text, the title, the description or an image. It is
+idempotent: a page that already has the button and the tags is left alone.
+"""
+import os
+import re
+import sys
+
+STYLE = ('padding:10px 16px;font:14px/1.6 system-ui,sans-serif;text-align:center;'
+         'background:#eef3f5;color:#1a1a1a;border-bottom:1px solid #dbe4e8')
+NOT_YET_AR = '<span style="color:#5a6b70">النسخة الإنجليزية لسه مش موجودة</span>'
+NOT_YET_EN = '<span style="color:#5a6b70">النسخة العربية لسه مش موجودة</span>'
+SKIP_NAMES = ('404.html',)
+SKIP_DIRS = ('.git', '.github', 'node_modules', '.jekyll-cache')
+
+
+def site_base():
+    repo = os.environ.get('GITHUB_REPOSITORY', '')
+    name = repo.split('/')[-1]
+    if name.endswith('.github.io') or not name:
+        return 'https://msalah3003-blip.github.io/'
+    return 'https://msalah3003-blip.github.io/%s/' % name
+
+
+def html_files(root):
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        for fn in sorted(filenames):
+            if not fn.endswith('.html'):
+                continue
+            if fn in SKIP_NAMES or fn.startswith('_'):
+                continue
+            yield os.path.relpath(os.path.join(dirpath, fn), root).replace(os.sep, '/')
+
+
+def twin_of(path, present):
+    if path.startswith('en/'):
+        cands = [path[3:]]
+    elif path.startswith('ar/'):
+        cands = ['en/' + path[3:]]
+    else:
+        cands = ['en/' + path]
+    for c in cands:
+        if c in present:
+            return c
+    return None
+
+
+def bar(lang, twin, base):
+    if lang == 'en':
+        if twin:
+            left = '<a href="%s%s?lang=ar" hreflang="ar" lang="ar">العربية</a> · ' % (base, twin)
+            right = ''
+        else:
+            left, right = '', ' · ' + NOT_YET_EN
+        return ('<nav class="ow-lang" aria-label="Language" dir="ltr" style="%s">%s'
+                '<span class="ow-lang-on" aria-current="true" style="font-weight:700">English</span>%s</nav>'
+                % (STYLE, left, right))
+    if twin:
+        right = '<a href="%s%s?lang=en" hreflang="en" lang="en">English</a>' % (base, twin)
+    else:
+        right = NOT_YET_AR
+    return ('<nav class="ow-lang" aria-label="Language" dir="rtl" style="%s">'
+            '<span class="ow-lang-on" aria-current="true" style="font-weight:700">العربية</span> · %s</nav>'
+            % (STYLE, right))
+
+
+def alternates(path, lang, twin, base):
+    self_url = base + path
+    out = []
+    if twin:
+        other = 'en' if lang != 'en' else 'ar'
+        out.append('<link rel="alternate" hreflang="%s" href="%s">' % (lang, self_url))
+        out.append('<link rel="alternate" hreflang="%s" href="%s%s">' % (other, base, twin))
+    else:
+        out.append('<link rel="alternate" hreflang="%s" href="%s">' % (lang, self_url))
+    out.append('<link rel="alternate" hreflang="x-default" href="%s">' % self_url)
+    return '\n'.join(out)
+
+
+def head_anchor(text):
+    for pattern in (r'<link rel="canonical" href="[^"]*">[ \t]*\n',
+                    r'<link rel="canonical" href="[^"]*">',
+                    r'</title>[ \t]*\n',
+                    r'</title>',
+                    r'<meta charset="[^"]*">[ \t]*\n'):
+        m = re.search(pattern, text, re.I)
+        if m:
+            return m
+    return None
+
+
+def patch(text, path, twin, base):
+    lang_m = re.search(r'<html[^>]*\blang="([a-zA-Z-]{2,5})"', text)
+    lang = (lang_m.group(1).lower() if lang_m else 'ar')
+    lang = 'en' if lang.startswith('en') else ('ar' if lang.startswith('ar') else lang)
+    changed = []
+    if 'class="ow-lang"' not in text:
+        m = re.search(r'<body[^>]*>', text, re.I)
+        if not m:
+            return text, changed
+        text = text[:m.end()] + '\n' + bar(lang, twin, base) + text[m.end():]
+        changed.append('button')
+    if 'rel="alternate" hreflang=' not in text:
+        m = head_anchor(text)
+        if not m:
+            return text, changed
+        text = text[:m.end()] + alternates(path, lang, twin, base) + '\n' + text[m.end():]
+        changed.append('tags')
+    return text, changed
+
+
+def main():
+    root = os.getcwd()
+    base = site_base()
+    present = set(html_files(root))
+    touched = []
+    for path in sorted(present):
+        full = os.path.join(root, path)
+        with open(full, 'r', encoding='utf-8', errors='replace') as fh:
+            text = fh.read()
+        if '<html' not in text.lower():
+            continue
+        twin = twin_of(path, present)
+        new, changed = patch(text, path, twin, base)
+        if not changed:
+            continue
+        with open(full, 'w', encoding='utf-8') as fh:
+            fh.write(new)
+        touched.append('%s (%s)' % (path, '+'.join(changed)))
+    for line in touched:
+        print('patched', line)
+    print('pages patched:', len(touched))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
