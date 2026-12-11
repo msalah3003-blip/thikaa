@@ -9,6 +9,7 @@ This script only ever adds those two things to a page that is missing them. It
 never touches the article text, the title, the description or an image. It is
 idempotent: a page that already has the button and the tags is left alone.
 """
+import fnmatch
 import os
 import re
 import subprocess
@@ -20,6 +21,9 @@ NOT_YET_AR = '<span style="color:#5a6b70">النسخة الإنجليزية لس
 NOT_YET_EN = '<span style="color:#5a6b70">النسخة العربية لسه مش موجودة</span>'
 SKIP_NAMES = ('404.html',)
 SKIP_DIRS = ('.git', '.github', 'node_modules', '.jekyll-cache')
+
+SKIP_FILE = '.github/lang-guard-skip.txt'
+GENERATED_MARK = '<meta name="ow-generated"'
 
 
 def site_base():
@@ -40,6 +44,25 @@ def site_base():
     if name.endswith('.github.io'):
         return 'https://msalah3003-blip.github.io/'
     return 'https://msalah3003-blip.github.io/%s/' % name
+
+
+def skip_list(root):
+    """Paths the guard must leave alone, one glob per line in SKIP_FILE."""
+    out = []
+    try:
+        with open(os.path.join(root, SKIP_FILE), 'r', encoding='utf-8') as fh:
+            for line in fh:
+                line = line.strip()
+                if line and not line.startswith('#'):
+                    out.append(line)
+    except OSError:
+        pass
+    return out
+
+
+def is_generated(text):
+    """A page whose generator marked it as built from data, not written."""
+    return GENERATED_MARK in text.lower()
 
 
 def html_files(root):
@@ -148,6 +171,8 @@ def patch(text, path, twin, base):
         return text, []
     if re.search(r'<meta[^>]+name=["\']robots["\'][^>]*noindex', text, re.I):
         return text, []
+    if is_generated(text):
+        return text, []
     changed = []
     if 'class="ow-lang"' not in text:
         m = re.search(r'<body[^>]*>', text, re.I)
@@ -167,7 +192,13 @@ def patch(text, path, twin, base):
 def main():
     root = os.getcwd()
     base = site_base()
-    present = set(html_files(root))
+    skip = skip_list(root)
+    all_pages = set(html_files(root))
+    generated = sorted(p for p in all_pages
+                       if any(fnmatch.fnmatch(p, pat) for pat in skip))
+    if generated:
+        print('skipped generated pages (%d): %s' % (len(generated), ', '.join(generated)))
+    present = all_pages - set(generated)
     touched = []
     for path in sorted(present):
         full = os.path.join(root, path)
