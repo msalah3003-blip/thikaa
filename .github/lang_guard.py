@@ -11,6 +11,7 @@ idempotent: a page that already has the button and the tags is left alone.
 """
 import os
 import re
+import subprocess
 import sys
 
 STYLE = ('padding:10px 16px;font:14px/1.6 system-ui,sans-serif;text-align:center;'
@@ -24,7 +25,19 @@ SKIP_DIRS = ('.git', '.github', 'node_modules', '.jekyll-cache')
 def site_base():
     repo = os.environ.get('GITHUB_REPOSITORY', '')
     name = repo.split('/')[-1]
-    if name.endswith('.github.io') or not name:
+    if not name:
+        try:
+            url = subprocess.check_output(['git', 'remote', 'get-url', 'origin'],
+                                          stderr=subprocess.DEVNULL).decode('utf-8').strip()
+        except Exception:
+            url = ''
+        name = url.rstrip('/').split('/')[-1]
+        if name.endswith('.git'):
+            name = name[:-4]
+        if not name:
+            sys.exit('lang_guard: cannot tell which repository this is. Set '
+                     'GITHUB_REPOSITORY, or run inside a clone that has an origin remote.')
+    if name.endswith('.github.io'):
         return 'https://msalah3003-blip.github.io/'
     return 'https://msalah3003-blip.github.io/%s/' % name
 
