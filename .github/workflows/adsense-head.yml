@@ -1,0 +1,72 @@
+name: adsense head
+
+# Every page must carry the AdSense loader in its head, or Google reads a page
+# with no ad client on it. The pages are hand-copied from .github/page-skeleton.html,
+# so this job does two things on each push: it keeps the loader in the skeleton
+# (so new pages are born with it) and it inserts it into any page that is missing
+# it. Pages that already have it are left untouched, so the job settles after one
+# pass. Ownership-verification pages and redirect stubs are skipped on purpose.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: adsense-head
+  cancel-in-progress: false
+
+jobs:
+  inject:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Put the loader in every page head
+        run: |
+          python3 - <<'PY'
+          import os
+          SNIP = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
+                  '?client=ca-pub-3196295792867801" crossorigin="anonymous"></script>')
+          changed = []
+          for root, dirs, files in os.walk('.'):
+              if '.git' in root.split(os.sep):
+                  continue
+              for f in files:
+                  if not f.endswith('.html'):
+                      continue
+                  if f.startswith('google'):
+                      continue
+                  p = os.path.join(root, f)
+                  try:
+                      s = open(p, encoding='utf-8').read()
+                  except Exception:
+                      continue
+                  if 'adsbygoogle.js' in s:
+                      continue
+                  if 'http-equiv="refresh"' in s or "http-equiv='refresh'" in s:
+                      continue
+                  if '</head>' not in s:
+                      continue
+                  s = s.replace('</head>', SNIP + '\n</head>', 1)
+                  open(p, 'w', encoding='utf-8').write(s)
+                  changed.append(p)
+          print('pages changed:', len(changed))
+          for p in changed[:5]:
+              print('  ', p)
+          PY
+
+      - name: Commit
+        run: |
+          if git diff --quiet; then
+            echo "nothing to change"
+            exit 0
+          fi
+          git config user.name "one-world publisher"
+          git config user.email "publisher@users.noreply.github.com"
+          git add -A
+          git commit -m "adsense: add the AdSense loader to every page head"
+          git push
