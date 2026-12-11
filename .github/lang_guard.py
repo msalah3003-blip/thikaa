@@ -41,12 +41,20 @@ def html_files(root):
 
 
 def twin_of(path, present):
-    if path.startswith('en/'):
-        cands = [path[3:]]
-    elif path.startswith('ar/'):
-        cands = ['en/' + path[3:]]
-    else:
-        cands = ['en/' + path]
+    parts = path.split('/')
+    dirs = parts[:-1]
+    cands = []
+    if 'en' in dirs:
+        i = dirs.index('en')
+        cands.append('/'.join(parts[:i] + parts[i + 1:]))
+    if 'ar' in dirs:
+        i = dirs.index('ar')
+        cands.append('/'.join(parts[:i] + parts[i + 1:]))
+    if not cands:
+        cands.append('en/' + path)
+        if len(parts) > 1:
+            cands.append(parts[0] + '/en/' + '/'.join(parts[1:]))
+            cands.append(parts[0] + '/ar/' + '/'.join(parts[1:]))
     for c in cands:
         if c in present:
             return c
@@ -99,8 +107,16 @@ def head_anchor(text):
 
 def patch(text, path, twin, base):
     lang_m = re.search(r'<html[^>]*\blang="([a-zA-Z-]{2,5})"', text)
-    lang = (lang_m.group(1).lower() if lang_m else 'ar')
-    lang = 'en' if lang.startswith('en') else ('ar' if lang.startswith('ar') else lang)
+    if lang_m:
+        lang = lang_m.group(1).lower()
+        lang = 'en' if lang.startswith('en') else ('ar' if lang.startswith('ar') else lang)
+    else:
+        segs = path.split('/')[:-1]
+        lang = 'en' if 'en' in segs else 'ar'
+    if lang not in ('ar', 'en'):
+        return text, []
+    if re.search(r'<meta[^>]+http-equiv=["\']refresh', text, re.I):
+        return text, []
     changed = []
     if 'class="ow-lang"' not in text:
         m = re.search(r'<body[^>]*>', text, re.I)
