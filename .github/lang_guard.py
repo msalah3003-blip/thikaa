@@ -41,6 +41,13 @@ def html_files(root):
 
 
 def twin_of(path, present):
+    """The page that is the same content in the other language.
+
+    The twin can sit in several places: en/<path>, <dir>/en/<rest>, and also
+    <dir>/<rest>/en/index.html, which is how portfolio/services and portfolio/en/services
+    both exist in the hub. Try removing an en/ar segment first, then inserting one
+    at every position, nearest position last so the most local match wins.
+    """
     parts = path.split('/')
     dirs = parts[:-1]
     cands = []
@@ -51,14 +58,23 @@ def twin_of(path, present):
         i = dirs.index('ar')
         cands.append('/'.join(parts[:i] + parts[i + 1:]))
     if not cands:
-        cands.append('en/' + path)
-        if len(parts) > 1:
-            cands.append(parts[0] + '/en/' + '/'.join(parts[1:]))
-            cands.append(parts[0] + '/ar/' + '/'.join(parts[1:]))
+        for lang in ('en', 'ar'):
+            for i in range(len(parts), -1, -1):
+                cands.append('/'.join(parts[:i] + [lang] + parts[i:]))
     for c in cands:
         if c in present:
             return c
     return None
+
+
+def is_redirect(root, path):
+    """A redirect stub is not a twin: it sends the reader somewhere else."""
+    try:
+        with open(os.path.join(root, path), 'r', encoding='utf-8', errors='replace') as fh:
+            t = fh.read()
+    except OSError:
+        return False
+    return bool(re.search(r'<meta[^>]+http-equiv=["\']refresh', t, re.I))
 
 
 def bar(lang, twin, base):
