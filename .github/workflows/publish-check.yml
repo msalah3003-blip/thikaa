@@ -1,0 +1,58 @@
+name: publish check
+
+# The site is published by GitHub Pages straight from this branch, so there is
+# no build step to run here. What nothing watched until now is whether the push
+# actually reached the served page. This job compares the served index.html with
+# the committed one and goes red when publishing stalls, so a silent freeze
+# shows up as a failed run instead of a stale site nobody notices.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Served page must match the commit
+        run: |
+          set -euo pipefail
+          base="https://msalah3003-blip.github.io/thikaa"
+          f="index.html"
+          if [ ! -s "$f" ]; then
+            echo "::error::$f is missing or empty in the repo"
+            exit 1
+          fi
+          want_sha=$(sha256sum "$f" | cut -d' ' -f1)
+          echo "repo: $f bytes=$(wc -c < "$f") sha256=$want_sha"
+          ok=0
+          for i in $(seq 1 30); do
+            code=$(curl -sS -o /tmp/served.html -w '%{http_code}' "$base/$f?cb=$GITHUB_SHA-$i" || true)
+            if [ -s /tmp/served.html ]; then
+              got_sha=$(sha256sum /tmp/served.html | cut -d' ' -f1)
+              echo "attempt $i: http=$code bytes=$(wc -c < /tmp/served.html) sha256=$got_sha"
+              if [ "$got_sha" = "$want_sha" ]; then
+                echo "OK: served page matches the commit"
+                ok=1
+                break
+              fi
+            else
+              echo "attempt $i: http=$code nothing served yet"
+            fi
+            sleep 10
+          done
+          if [ "$ok" != "1" ]; then
+            echo "::error::publishing stalled: the served page never matched the commit within 5 minutes"
+            exit 1
+          fi
