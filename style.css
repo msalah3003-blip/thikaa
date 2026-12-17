@@ -68,3 +68,8 @@ footer.site .spacer{margin-inline-start:auto}
 /* network header banner */
 .owbanner{display:block;max-width:820px;margin:16px auto 4px;padding:0 20px}
 .owbanner img{display:block;width:100%;height:auto;border-radius:14px}
+
+/* ad slots — empty until zone ids arrive */
+.ad-slot{display:block;margin:26px 0;min-height:0}
+.ad-slot-footer{display:none}
+@media (min-width:900px){.ad-slot-footer{display:block;margin:22px 0 0}}
