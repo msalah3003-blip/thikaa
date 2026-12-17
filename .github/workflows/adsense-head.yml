@@ -8,10 +8,8 @@ name: adsense head
 # pass. Ownership-verification pages and redirect stubs are skipped on purpose.
 
 on:
-  push:
-    branches: [main]
+  # push trigger disabled 2026-12-17: GitHub Pages is not an AdSense property (see main agent decision)
   workflow_dispatch:
-
 permissions:
   contents: write
 
