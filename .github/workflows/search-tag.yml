@@ -2,6 +2,10 @@ name: site search tag
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/search-tag.yml"
 
 permissions:
   contents: write
@@ -44,6 +48,34 @@ jobs:
                       added += 1
                   open(p, 'w', encoding='utf-8').write(nh)
           print('added', added, 'updated', updated)
+          PY
+      - name: Add the AdSense script tag to every page
+        run: |
+          python3 - <<'PY'
+          import os, re
+          TAG = '<script src="/assets/adsense.js" defer></script>'
+          TAG_RE = re.compile(r'<script[^>]+src="[^"]*assets/adsense\.js[^"]*"[^>]*></script>')
+          added = 0
+          for dp, dn, fn in os.walk('.'):
+              dn[:] = [d for d in dn if d not in ('.git', 'node_modules')]
+              for name in fn:
+                  if not name.endswith('.html'):
+                      continue
+                  p = os.path.join(dp, name)
+                  try:
+                      h = open(p, encoding='utf-8', errors='replace').read()
+                  except OSError:
+                      continue
+                  if TAG_RE.search(h):
+                      continue
+                  i = h.rfind('</body>')
+                  if i < 0:
+                      i = h.rfind('</html>')
+                  if i < 0:
+                      continue
+                  open(p, 'w', encoding='utf-8').write(h[:i] + TAG + '\n' + h[i:])
+                  added += 1
+          print('adsense tag added to', added, 'pages')
           PY
       - name: Commit
         run: |
