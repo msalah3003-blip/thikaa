@@ -1,0 +1,58 @@
+name: site search tag
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add the search tag to every page
+        run: |
+          python3 - <<'PY'
+          import os, re
+          TAG = '<script src="/assets/search.js?v=2" defer></script>'
+          TAG_RE = re.compile(r'<script[^>]+src="[^"]*assets/search\.js[^"]*"[^>]*></script>')
+          added = updated = 0
+          for dp, dn, fn in os.walk('.'):
+              dn[:] = [d for d in dn if d not in ('.git', 'node_modules')]
+              for name in fn:
+                  if not name.endswith('.html'):
+                      continue
+                  p = os.path.join(dp, name)
+                  try:
+                      h = open(p, encoding='utf-8', errors='replace').read()
+                  except OSError:
+                      continue
+                  m = TAG_RE.search(h)
+                  if m:
+                      if m.group(0) == TAG:
+                          continue
+                      nh = h[:m.start()] + TAG + h[m.end():]
+                      updated += 1
+                  else:
+                      i = h.rfind('</body>')
+                      if i < 0:
+                          i = h.rfind('</html>')
+                      if i < 0:
+                          continue
+                      nh = h[:i] + TAG + '\n' + h[i:]
+                      added += 1
+                  open(p, 'w', encoding='utf-8').write(nh)
+          print('added', added, 'updated', updated)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "search tag bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "Add the site search script tag to every page"
+            git push
+          fi
