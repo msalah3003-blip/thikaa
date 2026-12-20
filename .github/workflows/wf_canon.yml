@@ -1,0 +1,107 @@
+name: sitemap canonical rule
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Drop sitemap entries whose canonical points elsewhere
+        run: |
+          python3 - <<'PY'
+          import glob, re, urllib.request, concurrent.futures
+
+          HOST = 'https://msalah3003-blip.github.io'
+
+          def norm(u):
+              u = u.strip()
+              u = re.sub(r'^https?://msalah3003-blip\.github\.io', '', u)
+              if u.endswith('/index.html'):
+                  u = u[:-len('index.html')]
+              return u
+
+          paths = sorted(set(glob.glob('**/sitemap*.xml', recursive=True)) | set(glob.glob('sitemap*.xml')))
+          paths = [p for p in paths if not p.endswith('sitemap_index.xml')]
+
+          locs = {}
+          blocks_by_file = {}
+          for p in paths:
+              s = open(p, encoding='utf-8').read()
+              blocks = re.findall(r'\s*<url>.*?</url>', s, re.S)
+              if not blocks:
+                  continue
+              blocks_by_file[p] = (s, blocks)
+              for b in blocks:
+                  m = re.search(r'<loc>\s*([^<\s]+)\s*</loc>', b)
+                  if m:
+                      locs[m.group(1)] = None
+
+          def canon_of(u):
+              try:
+                  req = urllib.request.Request(u, headers={'User-Agent': 'estate-audit/1.0'})
+                  with urllib.request.urlopen(req, timeout=20) as r:
+                      if r.status != 200:
+                          return None
+                      body = r.read().decode('utf-8', 'ignore')
+              except Exception:
+                  return None
+              m = re.search(r'<link[^>]+rel=["\']?canonical["\']?[^>]*href=["\']([^"\']+)["\']', body, re.I)
+              if not m:
+                  m = re.search(r'<link[^>]+href=["\']([^"\']+)["\'][^>]*rel=["\']?canonical', body, re.I)
+              return m.group(1) if m else None
+
+          targets = list(locs.keys())
+          print('sitemap entries before:', len(targets))
+          with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
+              for u, c in zip(targets, ex.map(canon_of, targets)):
+                  locs[u] = c
+
+          same = {u: c for u, c in locs.items() if c and norm(c) != norm(u) and (c.startswith(HOST) or c.startswith('/'))}
+          cross = {u: c for u, c in locs.items() if c and norm(c) != norm(u) and not (c.startswith(HOST) or c.startswith('/'))}
+          print('entries whose canonical points to another page on this site:', len(same))
+          print('entries whose canonical points to another domain (left alone):', len(cross))
+          for u, c in list(cross.items())[:10]:
+              print('  cross:', u, '->', c)
+          off = same
+
+          removed_total = 0
+          files_changed = 0
+          for p, (s, blocks) in blocks_by_file.items():
+              keep = []
+              removed = 0
+              seen = set()
+              for b in blocks:
+                  m = re.search(r'<loc>\s*([^<\s]+)\s*</loc>', b)
+                  u = m.group(1) if m else ''
+                  if u in off or norm(u) in seen:
+                      removed += 1
+                      continue
+                  seen.add(norm(u))
+                  keep.append(b)
+              if removed:
+                  head = s[:s.find(blocks[0])]
+                  tail = s[s.rfind(blocks[-1]) + len(blocks[-1]):]
+                  open(p, 'w', encoding='utf-8').write(head + ''.join(keep) + tail)
+                  files_changed += 1
+                  removed_total += removed
+                  print(p, 'removed', removed)
+          print('files changed', files_changed, 'entries removed', removed_total)
+          print('sitemap entries after:', len(targets) - removed_total)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "estate-audit"
+          git config user.email "estate-audit@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "sitemaps: drop entries whose canonical points at another page"
+            git push
+          fi

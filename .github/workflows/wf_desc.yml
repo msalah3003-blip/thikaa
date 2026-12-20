@@ -1,0 +1,75 @@
+name: descriptions where missing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add a page-specific description where a page has none
+        run: |
+          python3 - <<'PY'
+          import re, html, os, glob
+
+          def lede(s):
+              for pat in [r'<p[^>]*class="[^"]*lede[^"]*"[^>]*>(.*?)</p>',
+                          r'<main[^>]*>.*?<p[^>]*>(.*?)</p>',
+                          r'<h1[^>]*>.*?</h1>\s*<p[^>]*>(.*?)</p>']:
+                  m = re.search(pat, s, re.S)
+                  if m:
+                      txt = re.sub(r'<[^>]+>', '', m.group(1))
+                      txt = html.unescape(txt)
+                      txt = re.sub(r'\s+', ' ', txt).strip()
+                      if len(txt) > 40:
+                          return txt
+              return None
+
+          changed = 0
+          skipped = 0
+          seen = set()
+          for p in sorted(glob.glob('**/*.html', recursive=True)):
+              if p in seen:
+                  continue
+              seen.add(p)
+              if ('/_src/' in p or 'oauth2callback/' in p
+                      or os.path.basename(p) in ('404.html', 'nav.html', 'ow.html')):
+                  continue
+              try:
+                  s = open(p, encoding='utf-8').read()
+              except Exception:
+                  continue
+              if 'name="description"' in s or '<title>' not in s:
+                  continue
+              txt = lede(s)
+              if not txt:
+                  skipped += 1
+                  continue
+              if len(txt) > 160:
+                  txt = txt[:157].rsplit(' ', 1)[0] + '…'
+              desc = txt.replace('"', '&quot;')
+              tm = re.search(r'</title>', s)
+              if not tm:
+                  skipped += 1
+                  continue
+              s = s[:tm.end()] + '\n<meta name="description" content="' + desc + '">' + s[tm.end():]
+              open(p, 'w', encoding='utf-8').write(s)
+              changed += 1
+              print('described', p)
+          print('changed', changed, 'skipped (no usable opening paragraph)', skipped)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "estate-audit"
+          git config user.email "estate-audit@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "pages: meta description from the page's own opening paragraph"
+            git push
+          fi
