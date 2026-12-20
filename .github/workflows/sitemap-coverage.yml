@@ -1,0 +1,73 @@
+name: sitemap coverage
+
+# A page that exists on disk but is absent from sitemap.xml is an orphan: search
+# engines are never told it exists, and nothing else notices. This job fails the
+# push when that happens, so the defect cannot come back.
+#
+# Excluded by convention, and only these:
+#   - 404.html (an error page, never indexed)
+#   - files whose name starts with "_" (internal templates and language pilots)
+#   - everything under ar/ (the language alias pages that only switch language)
+#   - anything listed one per line in .github/sitemap-skip.txt, with a reason
+#     comment above it, when a page is deliberately kept out of the sitemap
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every served page must be in the sitemap
+        run: |
+          python3 - <<'PY'
+          import fnmatch, os, re, sys
+
+          repo = os.environ.get('GITHUB_REPOSITORY', '').split('/')[-1]
+          if repo.endswith('.github.io'):
+              base = 'https://msalah3003-blip.github.io/'
+          else:
+              base = 'https://msalah3003-blip.github.io/%s/' % repo
+
+          if not os.path.exists('sitemap.xml'):
+              sys.exit('::error::sitemap.xml is missing from the repository root')
+          with open('sitemap.xml', encoding='utf-8') as fh:
+              locs = set(re.findall(r'<loc>\s*([^<\s]+)\s*</loc>', fh.read()))
+
+          skip = []
+          if os.path.exists('.github/sitemap-skip.txt'):
+              with open('.github/sitemap-skip.txt', encoding='utf-8') as fh:
+                  for line in fh:
+                      line = line.strip()
+                      if line and not line.startswith('#'):
+                          skip.append(line)
+
+          missing = []
+          for dirpath, dirnames, filenames in os.walk('.'):
+              dirnames[:] = [d for d in dirnames
+                             if d not in ('.git', '.github', 'node_modules', 'assets', 'vendor')]
+              for fn in sorted(filenames):
+                  if not fn.endswith('.html') or fn == '404.html' or fn.startswith('_'):
+                      continue
+                  rel = os.path.relpath(os.path.join(dirpath, fn), '.').replace(os.sep, '/')
+                  if rel.startswith('ar/'):
+                      continue
+                  if any(fnmatch.fnmatch(rel, pat) for pat in skip):
+                      continue
+                  url = base + (rel[:-len('index.html')] if rel.endswith('index.html') else rel)
+                  if url not in locs:
+                      missing.append(rel)
+
+          if missing:
+              print('::error::%d page(s) exist on disk but are missing from sitemap.xml' % len(missing))
+              for rel in sorted(missing):
+                  print('    ' + rel)
+              sys.exit(1)
+          print('sitemap coverage OK: every served page is in sitemap.xml')
+          PY
