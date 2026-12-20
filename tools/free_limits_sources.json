@@ -5,27 +5,37 @@
    "Limited AI allowance"
   ],
   "tokens": [
+   "$0",
+   "1,000+",
+   "1.6M+",
+   "4.7M+",
    "Brand Kit",
+   "5GB",
    "Limited AI allowance",
    "Pro",
-   "Business"
+   "$18",
+   "Business",
+   "$25"
   ]
  },
  "chatgpt.html": {
-  "source": "https://en.wikipedia.org/wiki/ChatGPT",
+  "source": "https://openai.com/chatgpt/pricing/",
   "quotes": [
    "Intelligence for everyday tasks"
   ],
   "tokens": [
    "Free",
+   "$0",
    "Intelligence for everyday tasks",
-   "Go",
+   "GPT-6.1 Terra",
+   "GPT-6 Luna",
+   "Codex",
+   "GPT-6.3 Astra",
+   "GPT-6.2 Astra",
+   "GPT-6 Sol",
    "Plus",
-   "Pro",
-   "GPT-6.1 Sol",
-   "Plus",
-   "Free",
-   "Go"
+   "GPT Instant",
+   "27K"
   ]
  },
  "claude.html": {
@@ -69,7 +79,10 @@
    "Basic",
    "Standard",
    "Pro",
-   "Mega"
+   "Mega",
+   "Basic",
+   "200",
+   "GPU"
   ]
  },
  "notebooklm.html": {
@@ -88,7 +101,9 @@
   ],
   "tokens": [
    "Pro",
-   "Everything in Free"
+   "$17",
+   "Everything in Free",
+   "Computer"
   ]
  },
  "tarjama.html": {
