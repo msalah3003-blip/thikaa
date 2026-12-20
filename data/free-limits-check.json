@@ -1,0 +1,78 @@
+{
+ "checked_at": "2026-12-20T12:10:02Z",
+ "tools": {
+  "canva-ai.html": {
+   "source": "https://www.canva.com/pricing/",
+   "status": "unreachable",
+   "missing": [],
+   "found": [],
+   "error": "HTTPError"
+  },
+  "chatgpt.html": {
+   "source": "https://en.wikipedia.org/wiki/ChatGPT",
+   "status": "quote_missing",
+   "missing": [
+    "Intelligence for everyday tasks"
+   ],
+   "found": []
+  },
+  "claude.html": {
+   "source": "https://claude.com/pricing",
+   "status": "no_quotes",
+   "missing": [],
+   "found": []
+  },
+  "copilot.html": {
+   "source": "https://www.microsoft.com/en-us/microsoft-copilot",
+   "status": "quote_missing",
+   "missing": [
+    "Try Copilot Chat"
+   ],
+   "found": []
+  },
+  "gemini.html": {
+   "source": "https://support.google.com/gemini/answer/16275805?hl=en",
+   "status": "no_quotes",
+   "missing": [],
+   "found": []
+  },
+  "midjourney.html": {
+   "source": "https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans",
+   "status": "unreachable",
+   "missing": [],
+   "found": [],
+   "error": "HTTPError"
+  },
+  "notebooklm.html": {
+   "source": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
+   "status": "no_quotes",
+   "missing": [],
+   "found": []
+  },
+  "perplexity.html": {
+   "source": "https://www.perplexity.ai/pro",
+   "status": "unreachable",
+   "missing": [],
+   "found": [],
+   "error": "HTTPError"
+  },
+  "tarjama.html": {
+   "source": "https://www.deepl.com/pro",
+   "status": "no_quotes",
+   "missing": [],
+   "found": []
+  },
+  "water-resilience.html": {
+   "source": "https://www.uaebarq.ae/ar/2026/12/10/%D8%A3%D8%A8%D9%88%D8%B8%D8%A8%D9%8A-%D8%AA%D8%AA%D9%8A%D8%AD-%D8%A3%D8%AF%D8%A7%D8%A9-%D8%B0%D9%83%D8%A7%D8%A1-%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A-%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9-%D9%84/",
+   "status": "no_quotes",
+   "missing": [],
+   "found": []
+  },
+  "whisper.html": {
+   "source": "https://github.com/openai/whisper",
+   "status": "no_quotes",
+   "missing": [],
+   "found": []
+  }
+ }
+}
