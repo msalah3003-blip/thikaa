@@ -1,0 +1,81 @@
+name: free limits check
+
+# صفحة كل أداة في الموقع بتقول «المجاني فيه إيه» وتاريخ آخر تحقق. التاريخ ده
+# بلا قيمة لو مفيش حاجة بتراجعه، فالفكرة هنا: كل ما يعدّي 30 يوم على آخر فحص،
+# أول push على main يشغّل الفحص، يفتح صفحة السعر الرسمية، ويقارن الاقتباس
+# المنشور باللي في الصفحة دلوقتي.
+#
+# السكربت مش بيكتب محتوى ومش بيخمّن أرقام: بيخرج data/free-limits-check.json
+# بحالة كل أداة (ok / quote_missing / unreachable). التعديل في الصفحات بعد كده
+# شغل الوكيل اللي بيقرا التقرير، مش شغل الفحص.
+#
+# مفيش cron هنا: الجدولة في المستودعات دي بتوصل بنسبة ضعيفة، فالـ push هو الساعة
+# (نفس السبب المكتوب في publishing). الفحص بيحترم فاصل الـ 30 يوم بنفسه.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: free-limits
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is the last check older than 30 days?
+        id: gate
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, pathlib, datetime
+          p = pathlib.Path('data/free-limits-check.json')
+          if not p.exists():
+              print('run=yes'); print('age=missing'); raise SystemExit
+          try:
+              t = json.loads(p.read_text(encoding='utf-8'))['checked_at']
+              when = datetime.datetime.fromisoformat(t.replace('Z', '+00:00'))
+          except Exception:
+              print('run=yes'); print('age=unreadable'); raise SystemExit
+          age = (datetime.datetime.now(datetime.timezone.utc) - when).days
+          print('run=%s' % ('yes' if age >= 30 else 'no'))
+          print('age=%d' % age)
+          PY
+
+      - name: Check each tool's pricing page
+        if: steps.gate.outputs.run == 'yes'
+        run: python3 tools/check_free_limits.py
+
+      - name: Summarise in the run page
+        if: steps.gate.outputs.run == 'yes'
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          d = json.load(open('data/free-limits-check.json', encoding='utf-8'))
+          bad = {k: v['status'] for k, v in d['tools'].items() if v['status'] != 'ok'}
+          print('## فحص الحدود المجانية — %s' % d['checked_at'])
+          print('')
+          print('عدد الأدوات: %d · محتاجة مراجعة: %d' % (len(d['tools']), len(bad)))
+          for k, s in sorted(bad.items()):
+              print('- %s: %s' % (k, s))
+          PY
+
+      - name: Commit the report
+        if: steps.gate.outputs.run == 'yes'
+        run: |
+          if git diff --quiet -- data/free-limits-check.json; then
+            echo "::notice::التقرير ما اتغيرش"
+            exit 0
+          fi
+          git config user.name "free-limits bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/free-limits-check.json
+          git commit -m "free limits: فحص $(date -u +%Y-%m-%d)"
+          git push
