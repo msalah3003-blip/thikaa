@@ -70,12 +70,15 @@ jobs:
       - name: Commit the report
         if: steps.gate.outputs.run == 'yes'
         run: |
-          if git diff --quiet -- data/free-limits-check.json; then
+          # git diff بيطنّش الملفات الجديدة، فأول تشغيل كان بيقول «ما اتغيرش» ومش
+          # بيكومّت التقرير خالص. add الأول وبعدين diff --cached هو اللي بيشوف
+          # الملف الجديد.
+          git add -A data/free-limits-check.json
+          if git diff --cached --quiet; then
             echo "::notice::التقرير ما اتغيرش"
             exit 0
           fi
           git config user.name "free-limits bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/free-limits-check.json
           git commit -m "free limits: فحص $(date -u +%Y-%m-%d)"
           git push
