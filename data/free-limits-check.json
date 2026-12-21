@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-20T12:10:02Z",
+ "checked_at": "2026-12-21T19:56:56Z",
  "tools": {
   "canva-ai.html": {
    "source": "https://www.canva.com/pricing/",
@@ -9,32 +9,36 @@
    "error": "HTTPError"
   },
   "chatgpt.html": {
-   "source": "https://en.wikipedia.org/wiki/ChatGPT",
-   "status": "quote_missing",
-   "missing": [
+   "source": "https://openai.com/chatgpt/pricing/",
+   "status": "ok",
+   "missing": [],
+   "found": [
     "Intelligence for everyday tasks"
-   ],
-   "found": []
+   ]
   },
   "claude.html": {
    "source": "https://claude.com/pricing",
-   "status": "no_quotes",
+   "status": "ok",
    "missing": [],
-   "found": []
+   "found": [
+    "Limited usage every 5 hours and every week"
+   ]
   },
   "copilot.html": {
-   "source": "https://www.microsoft.com/en-us/microsoft-copilot",
-   "status": "quote_missing",
-   "missing": [
-    "Try Copilot Chat"
-   ],
-   "found": []
+   "source": "https://www.microsoft.com/en/copilot/pricing/individuals",
+   "status": "ok",
+   "missing": [],
+   "found": [
+    "subject to available capacity and limits"
+   ]
   },
   "gemini.html": {
    "source": "https://support.google.com/gemini/answer/16275805?hl=en",
-   "status": "no_quotes",
+   "status": "ok",
    "missing": [],
-   "found": []
+   "found": [
+    "compute-based usage limits"
+   ]
   },
   "midjourney.html": {
    "source": "https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans",
@@ -44,10 +48,15 @@
    "error": "HTTPError"
   },
   "notebooklm.html": {
-   "source": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
-   "status": "no_quotes",
+   "source": "https://support.google.com/gemininotebook/answer/16269187?hl=es",
+   "status": "ok",
    "missing": [],
-   "found": []
+   "found": [
+    "100 cuadernos",
+    "50 fuentes",
+    "50 consultas de conversación",
+    "3 generaciones de audio"
+   ]
   },
   "perplexity.html": {
    "source": "https://www.perplexity.ai/pro",
@@ -57,22 +66,28 @@
    "error": "HTTPError"
   },
   "tarjama.html": {
-   "source": "https://www.deepl.com/pro",
-   "status": "no_quotes",
+   "source": "https://www.deepl.com/en/features/document-translation",
+   "status": "ok",
    "missing": [],
-   "found": []
+   "found": [
+    "100,000 characters per month"
+   ]
   },
   "water-resilience.html": {
-   "source": "https://www.uaebarq.ae/ar/2026/12/10/%D8%A3%D8%A8%D9%88%D8%B8%D8%A8%D9%8A-%D8%AA%D8%AA%D9%8A%D8%AD-%D8%A3%D8%AF%D8%A7%D8%A9-%D8%B0%D9%83%D8%A7%D8%A1-%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A-%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9-%D9%84/",
-   "status": "no_quotes",
-   "missing": [],
+   "source": "https://www.wam.ae/en/article/c3p57jj-department-energy-abu-dhabi-advances-global-water",
+   "status": "quote_missing",
+   "missing": [
+    "available at no cost to governments"
+   ],
    "found": []
   },
   "whisper.html": {
    "source": "https://github.com/openai/whisper",
-   "status": "no_quotes",
+   "status": "ok",
    "missing": [],
-   "found": []
+   "found": [
+    "MIT License"
+   ]
   }
  }
 }
