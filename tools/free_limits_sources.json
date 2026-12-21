@@ -40,7 +40,9 @@
  },
  "claude.html": {
   "source": "https://claude.com/pricing",
-  "quotes": [],
+  "quotes": [
+   "Limited usage every 5 hours and every week"
+  ],
   "tokens": [
    "Free",
    "Limited usage every",
@@ -53,19 +55,22 @@
   ]
  },
  "copilot.html": {
-  "source": "https://www.microsoft.com/en-us/microsoft-copilot",
+  "source": "https://www.microsoft.com/en/copilot/pricing/individuals",
   "quotes": [
-   "Try Copilot Chat"
+   "subject to available capacity and limits"
   ],
   "tokens": [
-   "Try Copilot Chat",
-   "Microsoft",
-   "Copilot"
+   "Copilot Free",
+   "free",
+   "subject to available capacity and limits",
+   "Microsoft 365"
   ]
  },
  "gemini.html": {
   "source": "https://support.google.com/gemini/answer/16275805?hl=en",
-  "quotes": [],
+  "quotes": [
+   "compute-based usage limits"
+  ],
   "tokens": [
    "Gemini",
    "Google AI",
@@ -74,7 +79,9 @@
  },
  "midjourney.html": {
   "source": "https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans",
-  "quotes": [],
+  "quotes": [
+   "200 minutes"
+  ],
   "tokens": [
    "Basic",
    "Standard",
@@ -86,12 +93,23 @@
   ]
  },
  "notebooklm.html": {
-  "source": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
-  "quotes": [],
+  "source": "https://support.google.com/gemininotebook/answer/16269187?hl=es",
+  "quotes": [
+   "100 cuadernos",
+   "50 fuentes",
+   "50 consultas de conversación",
+   "3 generaciones de audio"
+  ],
   "tokens": [
-   "Gmail",
-   "Google AI",
-   "Workspace"
+   "Gemini Notebook",
+   "Google AI Plus",
+   "Google AI Pro",
+   "Google AI Ultra",
+   "100/user",
+   "50/notebook",
+   "500/notebook",
+   "50 queries per day",
+   "3 audio generations per day"
   ]
  },
  "perplexity.html": {
@@ -107,24 +125,38 @@
   ]
  },
  "tarjama.html": {
-  "source": "https://www.deepl.com/pro",
-  "quotes": [],
+  "source": "https://www.deepl.com/en/features/document-translation",
+  "quotes": [
+   "100,000 characters per month"
+  ],
   "tokens": [
-   "DeepL",
-   "Google Translate"
+   "DeepL Account (Free)",
+   "100,000",
+   "5 MB",
+   "Google Translate",
+   "5,000 characters",
+   "Pro Individual",
+   "€7.49",
+   "300,000"
   ]
  },
  "water-resilience.html": {
-  "source": "https://www.uaebarq.ae/ar/2026/12/10/%D8%A3%D8%A8%D9%88%D8%B8%D8%A8%D9%8A-%D8%AA%D8%AA%D9%8A%D8%AD-%D8%A3%D8%AF%D8%A7%D8%A9-%D8%B0%D9%83%D8%A7%D8%A1-%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A-%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9-%D9%84/",
-  "quotes": [],
+  "source": "https://www.wam.ae/en/article/c3p57jj-department-energy-abu-dhabi-advances-global-water",
+  "quotes": [
+   "available at no cost to governments"
+  ],
   "tokens": [
-   "ChatGPT",
+   "Water Resilience Simulator",
+   "at no cost",
+   "governments",
    "AD.WE"
   ]
  },
  "whisper.html": {
   "source": "https://github.com/openai/whisper",
-  "quotes": [],
+  "quotes": [
+   "MIT License"
+  ],
   "tokens": [
    "GitHub",
    "MIT"
