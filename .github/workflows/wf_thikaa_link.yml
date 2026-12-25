@@ -1,0 +1,62 @@
+# Hand-run tool: one plain Arabic text link to the news property at the bottom of every page in
+# this repo (thikaa), and in .github/page-skeleton.html so a new page carries it too.
+name: thikaa footer link to the property
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add the link
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, sys
+          MARK = 'ala-ras-kol-daqiqa'
+          LINK = ('<p class="ow-property" style="margin:14px 0;text-align:center">'
+                  '<a href="https://msalah3003-blip.github.io/ala-ras-kol-daqiqa/">'
+                  '\u0639\u0644\u0649 \u0631\u0623\u0633 \u0643\u0644 \u062f\u0642\u064a\u0642\u0629 \u2014 \u0622\u062e\u0631 \u0627\u0644\u0623\u062e\u0628\u0627\u0631 \u0645\u0634\u0631\u0648\u062d\u0629 \u0628\u0627\u0644\u0639\u0631\u0628\u064a</a></p>')
+          pages = sorted(glob.glob('**/*.html', recursive=True))
+          n = skipped = 0
+          missing = []
+          for p in pages:
+              s = open(p, encoding='utf-8').read()
+              if MARK in s:
+                  skipped += 1
+                  continue
+              if '</body>' not in s:
+                  missing.append(p)
+                  continue
+              open(p, 'w', encoding='utf-8').write(s.replace('</body>', LINK + '\n</body>', 1))
+              n += 1
+          print('pages=%d linked=%d skipped=%d no_body=%d' % (len(pages), n, skipped, len(missing)))
+          for m in missing:
+              print('  no_body:', m)
+          bad = [p for p in pages if MARK not in open(p, encoding='utf-8').read()]
+          if bad:
+              print('::error::%d pages still without the link, first: %s' % (len(bad), bad[0]))
+              sys.exit(1)
+          print('every page carries the link')
+          PY
+      - name: Commit and push
+        run: |
+          set -uo pipefail
+          git config user.name "news-property"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing staged"; exit 0; fi
+          git commit -m "[agent-01MAF4N09QRP0YYR0RX94ECTFT][web] thikaa: one plain Arabic footer link to the property on every page"
+          for i in $(seq 1 10); do
+            git fetch -q origin main
+            if git rebase origin/main >/dev/null 2>&1; then
+              if git push origin HEAD:main; then echo "pushed on attempt $i"; git log -1 --format='%H %s'; exit 0; fi
+            else
+              git rebase --abort >/dev/null 2>&1 || true
+            fi
+            sleep 8
+          done
+          echo "::error::push failed"; exit 1
