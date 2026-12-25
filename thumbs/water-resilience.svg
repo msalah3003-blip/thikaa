@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 210" width="720" height="210" font-family="Noto Naskh Arabic, Segoe UI, sans-serif">
 <rect width="720" height="210" fill="#f7f9fb"/>
 <rect x="700" y="0" width="20" height="210" fill="#0f766e"/>
-<circle cx="96" cy="105" r="66" fill="#e3ecee"/>
-<circle cx="96" cy="105" r="40" fill="#cfe0e3"/>
-<text x="680" y="52" text-anchor="end" font-size="17" font-weight="700" fill="#0f766e" direction="rtl">أداة</text>
-<text x="680" y="112" text-anchor="end" font-size="34" font-weight="800" fill="#16202b" direction="rtl">محاكي مرونة المياه</text>
-<rect x="180" y="136" width="500" height="3" fill="#dbe4e8"/>
-<text x="40" y="188" font-size="16" fill="#8a97a3" direction="rtl">ذكاء · عالم واحد</text>
+<circle cx="96" cy="105" r="66" fill="#e6eef0"/>
+<circle cx="96" cy="105" r="40" fill="#d2e2e5"/>
+<text x="680" y="56" text-anchor="start" font-size="17" font-weight="700" fill="#0f766e" direction="rtl">أداة</text>
+<text x="680" y="116" text-anchor="start" font-size="34" font-weight="800" fill="#16202b" direction="rtl">محاكي مرونة المياه</text>
+<rect x="180" y="140" width="500" height="3" fill="#dbe4e8"/>
+<text x="40" y="188" text-anchor="end" font-size="16" fill="#8a97a3" direction="rtl">ذكاء · عالم واحد</text>
 </svg>
