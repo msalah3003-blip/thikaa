@@ -48,7 +48,7 @@ jobs:
                       "([document.documentElement, document.body].filter(Boolean).pop()"
                       ".appendChild(document.createElement('script')))</script>" % z)
 
-          ZRE = re.compile(r"<script>\\(function\\(s\\)\\{s\\.dataset\\.zone='(\\d+)'[^<]*</script>")
+          ZRE = re.compile(r"<script>\(function\(s\)\{s\.dataset\.zone='(\d+)'[^<]*</script>")
 
           changed = 0
           for f in sorted(pathlib.Path('.').rglob('*.html')):
