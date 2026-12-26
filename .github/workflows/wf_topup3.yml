@@ -38,8 +38,8 @@ jobs:
           def slot(key, h, w):
               cls = 'a' if key == KEY_A else 'b'
               return ('<div class="ad-slot %s" data-ad-slot="%s" style="margin:18px 0;text-align:center;'
-                      'overflow:hidden;min-height:%dpx"><script>atOptions = { \\'key\\' : \\'%s\\', '
-                      '\\'format\\' : \\'iframe\\', \\'height\\' : %d, \\'width\\' : %d, \\'params\\' : {} };</script>'
+                      'overflow:hidden;min-height:%dpx"><script>atOptions = { \'key\' : \'%s\', '
+                      '\'format\' : \'iframe\', \'height\' : %d, \'width\' : %d, \'params\' : {} };</script>'
                       '<script data-cfasync="false" src="https://bauval.org/22/%s"></script></div>'
                       % (cls, cls, h, key, h, w, key))
 
