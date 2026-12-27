@@ -1,0 +1,53 @@
+name: fix dead and root links
+# 2026-12-27 21:10 (agent-01MAVAQEGFY027E91946DHW2GY): internal links on this site point at the host
+# root (/midjourney.html) instead of this section, so they 404 from live pages. Two rules, applied
+# only to a root-level .html target:
+#   * the file exists in this repo -> rewrite the link to its real path under /thikaa/
+#   * the file does not exist here and is not a real host-root page -> unwrap the anchor and keep
+#     its text, because main ruled that a dead link is better removed than filled with a thin page
+# Nothing is created and no text is deleted.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fix the links
+        run: |
+          python3 - <<'PY'
+          import os, re, glob, json
+          ROOT_PAGES = set(json.loads('["8-disclaimer.html", "all-pages.html", "disclaimer.html", "index.html", "molakhas-all.html", "privacy-meta.html", "privacy-site.html", "privacy.html", "standards.html", "terms.html", "tiktok-privacy.html", "videos.html"]'))
+          REPO = {repo!r}
+          files = glob.glob('**/*.html', recursive=True)
+          have = set('/' + f for f in files)
+          pat = re.compile(r'<a\b[^>]*?href="/([A-Za-z0-9_.-]+\.html)"[^>]*>(.*?)</a>', re.S)
+          rew = unw = touched = 0
+          for f in files:
+              s = open(f, encoding='utf-8', errors='ignore').read()
+              def sub(m):
+                  global rew, unw
+                  t, inner = m.group(1), m.group(2)
+                  if '/' + REPO + '/' + t in have:
+                      rew += 1
+                      return m.group(0).replace('href="/%s"' % t, 'href="/%s/%s"' % (REPO, t))
+                  if t in ROOT_PAGES:
+                      return m.group(0)
+                  unw += 1
+                  return inner
+              new = pat.sub(sub, s)
+              if new != s:
+                  open(f, 'w', encoding='utf-8').write(new); touched += 1
+          print('rewritten %d, unwrapped %d, files %d' % (rew, unw, touched))
+          PY
+      - name: commit
+        run: |
+          set -e
+          git config user.name "site agent"
+          git config user.email "agents@msalah3003-blip.github.io"
+          git add -A '*.html'
+          if git diff --cached --quiet; then echo "nothing to fix"; exit 0; fi
+          git commit -m "links: root links get their section, dead ones lose the anchor" -m "Agent: agent-01MAVAQEGFY027E91946DHW2GY"
+          for i in 1 2 3; do git pull --rebase --autostash -q origin main || true; git push origin HEAD:main && break; sleep 6; done
