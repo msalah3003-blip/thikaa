@@ -20,7 +20,7 @@ jobs:
           python3 - <<'PY'
           import os, re, glob, json
           ROOT_PAGES = set(json.loads('["8-disclaimer.html", "all-pages.html", "disclaimer.html", "index.html", "molakhas-all.html", "privacy-meta.html", "privacy-site.html", "privacy.html", "standards.html", "terms.html", "tiktok-privacy.html", "videos.html"]'))
-          REPO = {repo!r}
+          REPO = 'thikaa'
           files = glob.glob('**/*.html', recursive=True)
           have = set('/' + f for f in files)
           pat = re.compile(r'<a\b[^>]*?href="/([A-Za-z0-9_.-]+\.html)"[^>]*>(.*?)</a>', re.S)
